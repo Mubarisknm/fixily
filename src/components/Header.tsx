@@ -57,6 +57,8 @@ interface HeaderProps {
   onOpenNotificationSettings?: () => void;
   isMenuDrawerOpen?: boolean;
   onSetMenuDrawerOpen?: (open: boolean) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -81,7 +83,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenManageAddress,
   onOpenNotificationSettings,
   isMenuDrawerOpen,
-  onSetMenuDrawerOpen
+  onSetMenuDrawerOpen,
+  searchQuery,
+  onSearchChange
 }) => {
   const { t } = useTranslation(language);
   const isDark = theme === 'dark';
@@ -92,7 +96,16 @@ export const Header: React.FC<HeaderProps> = ({
   const setDrawerVisible = onSetMenuDrawerOpen || setShowMenuDrawer;
   const [activeCategoryTab, setActiveCategoryTab] = useState<'services' | 'rescue' | 'partner'>('services');
   const [instantFilterActive, setInstantFilterActive] = useState<boolean>(false);
-  const [headerSearchQuery, setHeaderSearchQuery] = useState<string>('');
+  const [internalSearchQuery, setInternalSearchQuery] = useState<string>('');
+  const headerSearchQuery = searchQuery !== undefined ? searchQuery : internalSearchQuery;
+
+  const setHeaderSearchQuery = (val: string) => {
+    setInternalSearchQuery(val);
+    if (onSearchChange) {
+      onSearchChange(val);
+    }
+  };
+
   const [isListening, setIsListening] = useState<boolean>(false);
   const [voiceToast, setVoiceToast] = useState<string | null>(null);
 
@@ -151,6 +164,9 @@ export const Header: React.FC<HeaderProps> = ({
     sound.playClick();
     const q = (queryToUse !== undefined ? queryToUse : headerSearchQuery).trim();
     setActiveTab('customer');
+    if (onSearchChange) {
+      onSearchChange(q);
+    }
 
     const searchInput = (document.getElementById('services-page-search') || document.getElementById('service-search-input')) as HTMLInputElement | null;
     if (searchInput) {
@@ -159,7 +175,7 @@ export const Header: React.FC<HeaderProps> = ({
       searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
       searchInput.focus();
     } else {
-      window.scrollTo({ top: 200, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 

@@ -31,6 +31,15 @@ import { api } from './services/api';
 export function App() {
   const [activeTab, setActiveTab] = useState<'customer' | 'partner' | 'admin'>('customer');
   const [customerNavTab, setCustomerNavTab] = useState<CustomerNavTab>('home');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    if (query.trim()) {
+      setActiveTab('customer');
+    }
+  };
+
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('fykzi_theme') || localStorage.getItem('fykso_theme');
     return (saved === 'light' || saved === 'dark') ? (saved as ThemeMode) : 'dark';
@@ -432,6 +441,8 @@ export function App() {
           onOpenNotificationSettings={() => setIsNotificationSettingsOpen(true)}
           isMenuDrawerOpen={isMenuDrawerOpen}
           onSetMenuDrawerOpen={setIsMenuDrawerOpen}
+          searchQuery={searchQuery}
+          onSearchChange={handleSearchChange}
         />
 
         {/* Live GPS & Location Change Floating Notification Toast */}
@@ -481,6 +492,8 @@ export function App() {
                   onOpenManageAddress={() => setIsManageAddressOpen(true)}
                   onOpenNotificationSettings={() => setIsNotificationSettingsOpen(true)}
                   onOpenMenuDrawer={() => setIsMenuDrawerOpen(true)}
+                  searchQuery={searchQuery}
+                  onSearchQueryChange={setSearchQuery}
                 />
               )}
 

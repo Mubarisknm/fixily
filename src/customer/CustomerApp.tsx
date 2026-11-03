@@ -104,6 +104,8 @@ interface CustomerAppProps {
   onOpenManageAddress?: () => void;
   onOpenNotificationSettings?: () => void;
   onOpenMenuDrawer?: () => void;
+  searchQuery?: string;
+  onSearchQueryChange?: (q: string) => void;
 }
 
 interface HeroShowcaseSlide {
@@ -152,10 +154,10 @@ const HERO_SHOWCASE_SLIDES: HeroShowcaseSlide[] = [
 
 const EXPERTISE_CATEGORIES = [
   { id: 'all', label: 'All Services', icon: '🌟', actionClass: 'action-icon-star', color: 'bg-purple-100 dark:bg-purple-950/50 text-purple-600', badgeTitle: 'ALL DOORSTEP SERVICES' },
+  { id: 'ac-repair', label: 'AC Repair', icon: '❄️', actionClass: 'action-icon-ac', color: 'bg-amber-100 dark:bg-amber-950/50 text-amber-600', badgeTitle: 'TOP RATED AC & APPLIANCE TECHNICIANS' },
   { id: 'Electrical Services', label: 'Electrician', icon: '⚡', actionClass: 'action-icon-electrician', color: 'bg-purple-100 dark:bg-purple-950/50 text-purple-600', badgeTitle: 'TOP RATED ELECTRICIANS & WIRING PROS' },
   { id: 'Plumbing & Water Management', label: 'Plumber', icon: '🚰', actionClass: 'action-icon-plumber', color: 'bg-sky-100 dark:bg-sky-950/50 text-sky-600', badgeTitle: 'TOP RATED PLUMBERS & PIPELINE EXPERTS' },
   { id: 'Mechanic & Roadside Assistance', label: 'Bike Repair', icon: '🏍️', actionClass: 'action-icon-mechanic', color: 'bg-teal-100 dark:bg-teal-950/50 text-teal-600', badgeTitle: 'TOP RATED MECHANICS & BIKE RESCUE' },
-  { id: 'Appliance Care & Servicing', label: 'AC Repair', icon: '❄️', actionClass: 'action-icon-ac', color: 'bg-amber-100 dark:bg-amber-950/50 text-amber-600', badgeTitle: 'TOP RATED AC & APPLIANCE TECHNICIANS' },
   { id: 'Water Tank Cleaning', label: 'Water Purifier', icon: '💧', actionClass: 'action-icon-plumber', color: 'bg-cyan-100 dark:bg-cyan-950/50 text-cyan-600', badgeTitle: 'WATER PURIFIER & TANK CLEANERS' },
   { id: 'Appliance Repair', label: 'Washing Machine', icon: '🧺', actionClass: 'action-icon-tools', color: 'bg-pink-100 dark:bg-pink-950/50 text-pink-600', badgeTitle: 'WASHING MACHINE & APPLIANCE REPAIR' },
   { id: 'Driver', label: 'Acting Driver', icon: '👨‍✈️', actionClass: 'action-icon-driver', color: 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600', badgeTitle: 'TOP RATED DRIVERS & CHAUFFEURS' },
@@ -185,7 +187,9 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
   onOpenLocationModal,
   onOpenManageAddress,
   onOpenNotificationSettings,
-  onOpenMenuDrawer
+  onOpenMenuDrawer,
+  searchQuery: propSearchQuery,
+  onSearchQueryChange: propOnSearchQueryChange
 }) => {
   const isDark = theme === 'dark';
   const { t } = useTranslation(language);
@@ -194,7 +198,13 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
   const emergencyModalOpen = isEmergencyModalOpen !== undefined ? isEmergencyModalOpen : internalEmergencyOpen;
   const setEmergencyModalOpen = setIsEmergencyModalOpen || setInternalEmergencyOpen;
 
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [localSearchQuery, setLocalSearchQuery] = useState<string>('');
+  const searchQuery = propSearchQuery !== undefined ? propSearchQuery : localSearchQuery;
+  const setSearchQuery = (val: string) => {
+    setLocalSearchQuery(val);
+    if (propOnSearchQueryChange) propOnSearchQueryChange(val);
+  };
+
   const [selectedCategoryTab, setSelectedCategoryTab] = useState<string>('all');
   const [showScheduleDrawer, setShowScheduleDrawer] = useState<boolean>(false);
 
@@ -453,6 +463,9 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
         const trade = getPartnerTradeKey(p);
         const role = (p.role || '').toLowerCase();
 
+        if (cat === 'ac-repair' || cat === 'ac repair' || cat === 'ac') {
+          return trade === 'ac';
+        }
         if (cat.includes('electric')) return trade === 'electrician';
         if (cat.includes('plumb')) return trade === 'plumber';
         if (cat.includes('mechanic') || cat.includes('roadside') || cat.includes('bike')) {
@@ -640,11 +653,29 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
 
     const q = searchQuery.toLowerCase().trim();
     if (q) {
-      return list.filter(item =>
-        item.title.toLowerCase().includes(q) ||
-        item.subtitle.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q)
-      );
+      const isAcQuery = q === 'ac' || q.includes('ac') || q.includes('air condition') || q.includes('cooling') || q.includes('hvac');
+
+      const matches = list.filter(item => {
+        const title = item.title.toLowerCase();
+        const sub = item.subtitle.toLowerCase();
+        const cat = item.category.toLowerCase();
+
+        if (isAcQuery && (item.id === 'ac-repair' || title.includes('ac') || sub.includes('ac'))) {
+          return true;
+        }
+
+        return title.includes(q) || sub.includes(q) || cat.includes(q);
+      });
+
+      if (isAcQuery) {
+        matches.sort((a, b) => {
+          if (a.id === 'ac-repair') return -1;
+          if (b.id === 'ac-repair') return 1;
+          return 0;
+        });
+      }
+
+      return matches;
     }
 
     if (selectedCategoryTab === 'all') {
@@ -653,6 +684,9 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
 
     return list.filter(item => {
       const cat = selectedCategoryTab.toLowerCase();
+      if (cat === 'ac-repair' || cat === 'ac repair' || cat.includes('ac')) {
+        return item.id === 'ac-repair' || item.title.includes('AC');
+      }
       return (
         item.category.toLowerCase().includes(cat) ||
         item.title.toLowerCase().includes(cat) ||
@@ -660,7 +694,6 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
         (cat.includes('electric') && item.title.includes('Electrician')) ||
         (cat.includes('plumb') && item.title.includes('Plumber')) ||
         (cat.includes('mechanic') && item.title.includes('Bike')) ||
-        (cat.includes('ac') && item.title.includes('AC')) ||
         (cat.includes('water') && item.title.includes('Water')) ||
         (cat.includes('clean') && item.title.includes('Cleaning')) ||
         (cat.includes('carpenter') && item.title.includes('Carpenter'))
@@ -670,7 +703,8 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
 
   const handleStartBookingByCatalog = (item: any) => {
     const matchedService = services.find(
-      s => s.title.toLowerCase().includes(item.title.toLowerCase().split(' ')[0]) ||
+      s => (item.id === 'ac-repair' && (s.id === 'appliance-care' || s.title.toLowerCase().includes('ac'))) ||
+           s.title.toLowerCase().includes(item.title.toLowerCase().split(' ')[0]) ||
            s.category.toLowerCase().includes(item.category.toLowerCase().split(' ')[0])
     ) || {
       id: item.id,
@@ -1004,29 +1038,46 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
           {/* Search Bar + Quick Tag Jump Pills */}
           <div className="space-y-2">
             <div
-              onClick={() => navigateToServices()}
-              className={`relative flex items-center rounded-full border px-4 py-3 shadow-sm transition-all cursor-pointer group ${
+              className={`relative flex items-center rounded-full border px-4 py-2.5 shadow-sm transition-all ${
                 isDark
-                  ? 'bg-slate-900/90 border-slate-800 text-white hover:border-teal-500/70 ring-1 ring-slate-800'
-                  : 'bg-white border-slate-200 text-slate-900 hover:border-teal-400 shadow-[0_2px_10px_rgba(0,0,0,0.04)]'
+                  ? 'bg-slate-900/90 border-slate-800 text-white focus-within:border-teal-500/70 ring-1 ring-slate-800'
+                  : 'bg-white border-slate-200 text-slate-900 focus-within:border-teal-400 shadow-[0_2px_10px_rgba(0,0,0,0.04)]'
               }`}
             >
-              <Search className="w-4 h-4 text-teal-600 mr-2.5 shrink-0 group-hover:scale-110 transition-transform" />
-              <span className="text-xs sm:text-sm font-semibold text-slate-400 truncate flex-1">
-                Search "Driver", "Electrician", "Mechanic", "AC Repair"...
-              </span>
-              <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-[#004D40]/10 text-[#004D40] dark:text-teal-400 border border-teal-500/20">
+              <Search className="w-4 h-4 text-teal-600 mr-2.5 shrink-0" />
+              <input
+                id="home-search-input"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder='Search "AC Repair", "Electrician", "Mechanic", "Plumber"...'
+                className="w-full bg-transparent text-xs sm:text-sm font-semibold focus:outline-none placeholder:text-slate-400"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-full mr-1 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigateToServices()}
+                className="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-[#004D40]/10 text-[#004D40] dark:text-teal-400 border border-teal-500/20 shrink-0 cursor-pointer"
+              >
                 Browse
-              </span>
+              </button>
             </div>
 
             {/* Quick Interactive Problem Tags */}
             <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 scrollbar-none select-none">
               {[
+                { label: '❄️ AC Repair', query: 'ac-repair' },
                 { label: '⚡ Battery Jumpstart', query: 'Mechanic' },
                 { label: '🛞 Flat Tyre / Towing', query: 'Mechanic' },
                 { label: '👨‍✈️ Acting Driver', query: 'Driver' },
-                { label: '❄️ AC Repair', query: 'AC Repair' },
                 { label: '🚰 Water Leak', query: 'Plumber' },
                 { label: '🔌 Electrician', query: 'Electrician' }
               ].map((tag, i) => (
@@ -1049,7 +1100,154 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
             </div>
           </div>
 
-          {/* 3D Popping & Shuffling Hero Showcase Deck with Gyro/Cursor Tilt */}
+          {/* Instant Search Results when user searches on Home */}
+          {searchQuery.trim().length > 0 ? (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center space-x-2">
+                  <span className="w-2 h-2 rounded-full bg-teal-500 animate-ping" />
+                  <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span>Search Results for "{searchQuery}"</span>
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="text-[11px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+
+              {serviceListCatalog.length === 0 && activeTradeTechnicians.length === 0 ? (
+                <div className={`p-8 rounded-3xl border text-center space-y-2 ${
+                  isDark ? 'bg-slate-900/60 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                }`}>
+                  <Inbox className="w-8 h-8 text-slate-400 mx-auto" />
+                  <h4 className="font-black text-sm">No services found</h4>
+                  <p className="text-xs text-slate-400">Try searching "AC", "Electrician", "Plumber", or "Driver"</p>
+                </div>
+              ) : (
+                <>
+                  {/* Service Cards */}
+                  {serviceListCatalog.length > 0 && (
+                    <div className="space-y-3">
+                      {serviceListCatalog.map((item) => (
+                        <div
+                          key={item.id}
+                          onClick={() => {
+                            sound.playClick();
+                            handleStartBookingByCatalog(item);
+                          }}
+                          className={`rounded-3xl border p-4 sm:p-5 flex items-center justify-between gap-3.5 shadow-sm hover:shadow-md transition-all cursor-pointer group ${
+                            isDark
+                              ? 'bg-slate-900/90 border-slate-800/90 text-white hover:border-teal-500/50 hover:bg-slate-850'
+                              : 'bg-white border-slate-100 text-slate-900 hover:border-teal-300 hover:bg-teal-50/20'
+                          }`}
+                        >
+                          <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center shrink-0 text-2xl shadow-inner transition-transform group-hover:scale-110 ${item.squircleColor}`}>
+                            <span>{item.icon}</span>
+                          </div>
+                          <div className="flex-1 min-w-0 pr-1">
+                            <div className="flex items-center space-x-2">
+                              <h4 className="font-black text-sm sm:text-base tracking-tight leading-snug truncate">
+                                {item.title}
+                              </h4>
+                              <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 hidden sm:inline-block">
+                                ₹{item.diagnosticRate}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400 truncate mt-0.5">{item.subtitle}</p>
+                            <div className="flex items-center space-x-2.5 mt-1.5 text-[11px] font-semibold text-slate-400">
+                              <span className="text-teal-600 dark:text-teal-400 font-bold">₹{item.diagnosticRate} Visit & Diagnosis</span>
+                              <span>•</span>
+                              <span>{item.eta} ETA</span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black shadow-md shrink-0 transition-transform group-hover:scale-105 cursor-pointer"
+                          >
+                            Book Now
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Top Specialists for this Search */}
+                  {activeTradeTechnicians.length > 0 && (
+                    <div className="space-y-2.5 pt-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-amber-500">
+                          {activeCategoryBadgeTitle}
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-400">
+                          {activeTradeTechnicians.length} Available
+                        </span>
+                      </div>
+
+                      <div className="flex items-center space-x-3 overflow-x-auto pb-2 scrollbar-none">
+                        {activeTradeTechnicians.map((pro) => {
+                          const initial = pro.name.charAt(0).toUpperCase();
+                          const visitFee = pro.customRates?.diagnosticFee || 199;
+                          return (
+                            <div
+                              key={pro.id}
+                              onClick={() => {
+                                sound.playClick();
+                                handleStartDirectBooking(pro);
+                              }}
+                              className={`shrink-0 w-64 sm:w-72 p-3.5 rounded-2xl border transition-all cursor-pointer group select-none ${
+                                isDark
+                                  ? 'bg-slate-900/90 border-slate-800 hover:border-amber-500/50 hover:bg-slate-850'
+                                  : 'bg-white border-slate-200 hover:border-amber-300 hover:bg-amber-50/20 shadow-sm'
+                              }`}
+                            >
+                              <div className="flex items-center space-x-3">
+                                {pro.photoUrl ? (
+                                  <img
+                                    src={pro.photoUrl}
+                                    alt={pro.name}
+                                    className="w-11 h-11 rounded-full object-cover border-2 border-emerald-500 shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-600 to-amber-400 text-white font-black text-base flex items-center justify-center shrink-0 border-2 border-emerald-500 shadow-sm">
+                                    {initial}
+                                  </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between">
+                                    <h4 className="font-black text-xs sm:text-sm truncate leading-tight group-hover:text-amber-500 transition-colors">
+                                      {pro.name}
+                                    </h4>
+                                    <span className="inline-flex items-center space-x-0.5 text-[10px] font-black text-amber-500">
+                                      <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
+                                      <span>{pro.rating.toFixed(2)}</span>
+                                    </span>
+                                  </div>
+                                  <p className="text-[10px] text-slate-400 truncate mt-0.5">{pro.role}</p>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                                      ★ {pro.jobsCompleted || 0} jobs done
+                                    </span>
+                                    <span className="text-[10px] font-bold text-teal-600 dark:text-teal-400">
+                                      ₹{visitFee} visit
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* 3D Popping & Shuffling Hero Showcase Deck with Gyro/Cursor Tilt */}
           <div
             className="relative pt-1 pb-2 hero-3d-stage select-none"
             onTouchStart={handleHeroTouchStart}
@@ -1348,6 +1546,8 @@ export const CustomerApp: React.FC<CustomerAppProps> = ({
               </button>
             </div>
           </div>
+            </>
+          )}
         </div>
       )}
 
