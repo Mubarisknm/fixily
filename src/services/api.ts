@@ -128,7 +128,15 @@ export const api = {
 
     const session: UserSession = {
       id: matchedPartner ? matchedPartner.id : `usr-${Date.now().toString().slice(-6)}`,
-      name: matchedPartner ? matchedPartner.name : (payload.name || record?.name || (isEmail ? cleanTarget.split('@')[0] : 'Verified Specialist')),
+      name: matchedPartner
+        ? matchedPartner.name
+        : payload.name ||
+          record?.name ||
+          (isEmail
+            ? cleanTarget.split('@')[0]
+            : assignedRole === 'customer'
+            ? 'Verified Customer'
+            : 'Verified Specialist'),
       phone: payload.phone || (!isEmail ? (payload.target.startsWith('+') ? payload.target : `+91 ${digits || payload.target.replace(/\D/g, '').slice(-10)}`) : matchedPartner?.phone),
       email: payload.email || (isEmail ? cleanTarget : undefined),
       role: assignedRole,

@@ -600,28 +600,26 @@ export const Header: React.FC<HeaderProps> = ({
                 {activeTab === 'partner' && <span className="text-[10px] font-black uppercase">Active</span>}
               </button>
 
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  setDrawerVisible(false);
-                  if (currentUser?.role === 'admin') {
+              {currentUser?.role === 'admin' && (
+                <button
+                  onClick={() => {
+                    sound.playClick();
+                    setDrawerVisible(false);
                     setActiveTab('admin');
-                  } else {
-                    onOpenAuthModal('admin');
-                  }
-                }}
-                className={`w-full flex items-center justify-between p-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === 'admin'
-                    ? 'bg-purple-600 text-white shadow-sm'
-                    : isDark ? 'hover:bg-slate-900 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
-                }`}
-              >
-                <div className="flex items-center space-x-2.5">
-                  <ShieldCheck className="w-4 h-4 text-purple-400" />
-                  <span>Admin Operations Console</span>
-                </div>
-                {activeTab === 'admin' && <span className="text-[10px] font-black uppercase">Active</span>}
-              </button>
+                  }}
+                  className={`w-full flex items-center justify-between p-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === 'admin'
+                      ? 'bg-purple-600 text-white shadow-sm'
+                      : isDark ? 'hover:bg-slate-900 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2.5">
+                    <ShieldCheck className="w-4 h-4 text-purple-400" />
+                    <span>Admin Operations Console</span>
+                  </div>
+                  {activeTab === 'admin' && <span className="text-[10px] font-black uppercase">Active</span>}
+                </button>
+              )}
             </div>
 
             {/* Quick Settings & Toggles */}

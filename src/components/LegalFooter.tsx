@@ -1,28 +1,27 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Phone, Mail, MapPin, MessageSquare, Lock, Heart, FileText, CheckCircle2, X } from 'lucide-react';
+import { ShieldCheck, Phone, Mail, MapPin, MessageSquare, Lock } from 'lucide-react';
 import { ThemeMode, AppLanguage } from '../types';
 import { useTranslation } from '../utils/translations';
 import { FykziLogo } from './FykziLogo';
+import { LegalPolicyModal, LegalPolicyType } from './LegalPolicyModal';
 
 interface LegalFooterProps {
   theme: ThemeMode;
   language: AppLanguage;
   onOpenCancellationPolicy: () => void;
   onOpenPartnerLogin: () => void;
-  onOpenAdminLogin: () => void;
 }
 
 export const LegalFooter: React.FC<LegalFooterProps> = ({
   theme,
   language,
   onOpenCancellationPolicy,
-  onOpenPartnerLogin,
-  onOpenAdminLogin
+  onOpenPartnerLogin
 }) => {
   const { t } = useTranslation(language);
   const isDark = theme === 'dark';
 
-  const [activeModal, setActiveModal] = useState<'privacy' | 'terms' | null>(null);
+  const [activeModal, setActiveModal] = useState<LegalPolicyType>(null);
 
   return (
     <>
@@ -116,27 +115,20 @@ export const LegalFooter: React.FC<LegalFooterProps> = ({
               </div>
             </div>
 
-            {/* Col 4: Portals & Access Control */}
+            {/* Col 4: Service Partner Portal */}
             <div className="space-y-3">
               <h4 className={`text-xs font-black uppercase tracking-wider ${isDark ? 'text-white' : 'text-slate-900'}`}>
-                Professional Portals
+                Service Partners
               </h4>
               <p className="text-[11px] leading-relaxed">
-                Protected role-based workspaces for certified partners and Kerala operations.
+                Dedicated workspace for verified Kerala technicians and service professionals.
               </p>
               <div className="space-y-2 pt-1">
                 <button
                   onClick={onOpenPartnerLogin}
-                  className="w-full py-2 px-3 rounded-xl border border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 font-bold text-xs transition-colors flex items-center justify-between"
+                  className="w-full py-2 px-3 rounded-xl border border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 font-bold text-xs transition-colors flex items-center justify-between cursor-pointer"
                 >
-                  <span>Gig Partner Portal</span>
-                  <Lock className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={onOpenAdminLogin}
-                  className="w-full py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-xs transition-colors flex items-center justify-between"
-                >
-                  <span>Admin Operations</span>
+                  <span>Service Partner Portal</span>
                   <Lock className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -162,101 +154,11 @@ export const LegalFooter: React.FC<LegalFooterProps> = ({
         </div>
       </footer>
 
-      {/* Privacy Policy Modal */}
-      {activeModal === 'privacy' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className={`relative w-full max-w-xl rounded-3xl border shadow-2xl p-6 sm:p-8 overflow-y-auto max-h-[90vh] ${
-            isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-              <h3 className="font-black text-lg">Fykzi Privacy Policy &amp; DPDP Act Compliance</h3>
-              <button
-                onClick={() => setActiveModal(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3 text-xs leading-relaxed text-slate-300 dark:text-slate-300">
-              <h4 className="font-bold text-white text-sm">1. Digital Personal Data Protection (DPDP) Act 2023</h4>
-              <p>
-                Fykzi strictly operates as a Data Fiduciary under India's DPDP Act 2023. We collect only minimal customer data required to dispatch and complete doorstep services.
-              </p>
-
-              <h4 className="font-bold text-white text-sm">2. Mandatory Aadhaar Masking</h4>
-              <p>
-                In compliance with UIDAI regulations and the DPDP Act, Fykzi never stores raw Aadhaar numbers. All partner Aadhaar documents are masked (showing only the last 4 digits: e.g. •••• •••• 9012) and stored in encrypted vaults.
-              </p>
-
-              <h4 className="font-bold text-white text-sm">3. Customer Privacy &amp; Anti-Burglary Protection</h4>
-              <p>
-                To protect customer safety, unaccepted jobs in the Partner App never display full customer names, vehicle registration numbers, or exact house numbers. Furthermore, homes are never labeled as "vacant" or "NRI" to eliminate burglary risks.
-              </p>
-
-              <h4 className="font-bold text-white text-sm">4. Masked Calling &amp; Data Deletion</h4>
-              <p>
-                Phone numbers are connected through masked relays. You may request permanent deletion of your account and service records at any time by emailing grievance@fykzi.in.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setActiveModal(null)}
-              className="mt-6 w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Terms of Service Modal */}
-      {activeModal === 'terms' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className={`relative w-full max-w-xl rounded-3xl border shadow-2xl p-6 sm:p-8 overflow-y-auto max-h-[90vh] ${
-            isDark ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}>
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-              <h3 className="font-black text-lg">Terms of Service &amp; 100% Damage Liability</h3>
-              <button
-                onClick={() => setActiveModal(null)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3 text-xs leading-relaxed text-slate-300 dark:text-slate-300">
-              <h4 className="font-bold text-white text-sm">1. Service Provider Relationship</h4>
-              <p>
-                Fykzi connects independent freelance service professionals with customers across Kerala. All registered professionals undergo Police Clearance Certificate (PCC) verification checks and skill validation.
-              </p>
-
-              <h4 className="font-bold text-white text-sm">2. 100% Damage Liability Guarantee</h4>
-              <p>
-                All providers contractually agree to full liability for accidental damage caused during service execution. Fykzi holds partner earnings in a 24-hour safety escrow and provides damage claims coverage up to ₹10,000.
-              </p>
-
-              <h4 className="font-bold text-white text-sm">3. Customer Completion OTP Protection</h4>
-              <p>
-                A service is only marked complete when the customer shares their 4-digit Completion OTP after inspecting the finished work. Never share your OTP if you are unsatisfied.
-              </p>
-
-              <h4 className="font-bold text-white text-sm">4. Jurisdiction</h4>
-              <p>
-                Any legal disputes shall be subject to the exclusive jurisdiction of the competent courts in Ernakulam/Kochi, Kerala.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setActiveModal(null)}
-              className="mt-6 w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
+      <LegalPolicyModal
+        policyType={activeModal}
+        onClose={() => setActiveModal(null)}
+        theme={theme}
+      />
     </>
   );
 };

@@ -448,38 +448,36 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 <ChevronRight className="w-4 h-4 opacity-70" />
               </button>
 
-              {/* Admin Console */}
-              <button
-                onClick={() => {
-                  setShowAccountDrawer(false);
-                  if (currentUser?.role === 'admin') {
+              {/* Admin Console (Visible only to signed-in Operations Admins) */}
+              {currentUser?.role === 'admin' && (
+                <button
+                  onClick={() => {
+                    setShowAccountDrawer(false);
                     setActiveTab('admin');
-                  } else {
-                    onOpenAuthModal('admin');
-                  }
-                }}
-                className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
-                  activeTab === 'admin'
-                    ? 'bg-blue-600 border-blue-500 text-white shadow-md'
-                    : isDark ? 'bg-slate-800/80 border-slate-700/80' : 'bg-slate-50 border-slate-200'
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <ShieldCheck className="w-4 h-4 text-rose-400" />
-                  <div>
-                    <div className="text-xs font-black flex items-center space-x-1.5">
-                      <span>Admin Operations Console</span>
-                      <span className="text-[9px] bg-rose-500/20 text-rose-400 px-1.5 py-0.2 rounded font-mono font-bold">
-                        PIN Protected
-                      </span>
-                    </div>
-                    <div className={`text-[10px] ${activeTab === 'admin' ? 'text-blue-200' : 'text-slate-400'}`}>
-                      PCC review, escrow holds &amp; GMV metrics
+                  }}
+                  className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    activeTab === 'admin'
+                      ? 'bg-blue-600 border-blue-500 text-white shadow-md'
+                      : isDark ? 'bg-slate-800/80 border-slate-700/80' : 'bg-slate-50 border-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <ShieldCheck className="w-4 h-4 text-rose-400" />
+                    <div>
+                      <div className="text-xs font-black flex items-center space-x-1.5">
+                        <span>Admin Operations Console</span>
+                        <span className="text-[9px] bg-rose-500/20 text-rose-400 px-1.5 py-0.2 rounded font-mono font-bold">
+                          Admin
+                        </span>
+                      </div>
+                      <div className={`text-[10px] ${activeTab === 'admin' ? 'text-blue-200' : 'text-slate-400'}`}>
+                        PCC review, escrow holds &amp; GMV metrics
+                      </div>
                     </div>
                   </div>
-                </div>
-                <ChevronRight className="w-4 h-4 opacity-70" />
-              </button>
+                  <ChevronRight className="w-4 h-4 opacity-70" />
+                </button>
+              )}
             </div>
 
             {/* Quick Settings: Language & Theme */}

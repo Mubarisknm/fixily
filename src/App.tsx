@@ -28,10 +28,36 @@ import {
 } from './types';
 import { api } from './services/api';
 
+const checkIsAdminPath = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  return path === '/admin' || path.startsWith('/admin/') || hash === '#/admin' || hash.startsWith('#/admin/');
+};
+
 export function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => checkIsAdminPath());
   const [activeTab, setActiveTab] = useState<'customer' | 'partner' | 'admin'>('customer');
   const [customerNavTab, setCustomerNavTab] = useState<CustomerNavTab>('home');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    const syncRoute = () => setIsAdminRoute(checkIsAdminPath());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  const handleExitAdminRoute = () => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+    }
+    setIsAdminRoute(false);
+    setActiveTab('customer');
+  };
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
@@ -387,8 +413,8 @@ export function App() {
 
   const isDark = theme === 'dark';
 
-  // If user is not authenticated, show the dedicated full-screen Login & Register page
-  if (!currentUser) {
+  // If user is not authenticated OR navigated to dedicated /admin URL without admin access
+  if (!currentUser || (isAdminRoute && currentUser.role !== 'admin')) {
     return (
       <MobilePhoneSimulator
         isEnabled={isMobilePhoneView}
@@ -403,6 +429,8 @@ export function App() {
           language={language}
           onToggleLanguage={handleToggleLanguage}
           selectedLocation={selectedLocation}
+          isAdminRoute={isAdminRoute}
+          onExitAdminRoute={handleExitAdminRoute}
         />
       </MobilePhoneSimulator>
     );
@@ -548,7 +576,6 @@ export function App() {
           language={language}
           onOpenCancellationPolicy={() => setCancellationPolicyOpen(true)}
           onOpenPartnerLogin={() => handleOpenAuthModal('partner')}
-          onOpenAdminLogin={() => handleOpenAuthModal('admin')}
         />
 
         {/* Native Mobile Bottom Navigation Bar */}
